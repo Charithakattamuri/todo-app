@@ -1,0 +1,376 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Todo App</title>
+  <style>
+    body {
+      font-family: Arial, sans-serif;
+      background-color: #f0f0f0;
+      margin: 0;
+      padding: 20px;
+    }
+
+    h1 {
+      text-align: center;
+      color: #333;
+    }
+
+    .container {
+      max-width: 600px;
+      margin: 0 auto;
+      background-color: white;
+      padding: 20px;
+      border-radius: 8px;
+      box-shadow: 0 2px 8px rgba(0,0,0,0.1);
+    }
+
+    input[type="text"] {
+      width: 100%;
+      padding: 10px;
+      font-size: 16px;
+      border: 1px solid #ccc;
+      border-radius: 5px;
+      margin-bottom: 10px;
+      box-sizing: border-box;
+    }
+
+    textarea {
+      width: 100%;
+      padding: 10px;
+      font-size: 14px;
+      border: 1px solid #ccc;
+      border-radius: 5px;
+      margin-bottom: 10px;
+      box-sizing: border-box;
+      resize: none;
+      height: 60px;
+    }
+
+    select {
+      padding: 8px;
+      font-size: 14px;
+      border: 1px solid #ccc;
+      border-radius: 5px;
+      margin-bottom: 10px;
+    }
+
+    button {
+      padding: 10px 20px;
+      font-size: 14px;
+      border: none;
+      border-radius: 5px;
+      cursor: pointer;
+    }
+
+    #addBtn {
+      background-color: #4CAF50;
+      color: white;
+      width: 100%;
+      font-size: 16px;
+      margin-bottom: 20px;
+    }
+
+    #addBtn:hover {
+      background-color: #45a049;
+    }
+
+    .stats {
+      display: flex;
+      gap: 10px;
+      margin-bottom: 20px;
+      text-align: center;
+    }
+
+    .stat-box {
+      flex: 1;
+      background-color: #e8f5e9;
+      border: 1px solid #ccc;
+      border-radius: 5px;
+      padding: 10px;
+    }
+
+    .stat-box h2 {
+      margin: 0;
+      font-size: 24px;
+      color: #333;
+    }
+
+    .stat-box p {
+      margin: 4px 0 0;
+      font-size: 12px;
+      color: #666;
+    }
+
+    .filters {
+      margin-bottom: 16px;
+    }
+
+    .filters button {
+      margin-right: 6px;
+      margin-bottom: 6px;
+      background-color: #ddd;
+      color: #333;
+    }
+
+    .filters button.active {
+      background-color: #4CAF50;
+      color: white;
+    }
+
+    .todo-item {
+      border: 1px solid #ddd;
+      border-radius: 5px;
+      padding: 12px;
+      margin-bottom: 10px;
+      background-color: #fafafa;
+    }
+
+    .todo-item.done {
+      opacity: 0.5;
+    }
+
+    .todo-item.done .todo-title {
+      text-decoration: line-through;
+    }
+
+    .todo-title {
+      font-size: 16px;
+      font-weight: bold;
+      color: #333;
+      margin-bottom: 4px;
+    }
+
+    .todo-desc {
+      font-size: 13px;
+      color: #666;
+      margin-bottom: 8px;
+    }
+
+    .todo-priority {
+      font-size: 12px;
+      padding: 2px 8px;
+      border-radius: 10px;
+      display: inline-block;
+      margin-right: 8px;
+    }
+
+    .priority-high   { background-color: #ffcccc; color: #c00; }
+    .priority-medium { background-color: #fff3cc; color: #a60; }
+    .priority-low    { background-color: #ccf2e0; color: #090; }
+
+    .todo-date {
+      font-size: 11px;
+      color: #aaa;
+    }
+
+    .todo-actions {
+      margin-top: 10px;
+      display: flex;
+      gap: 8px;
+    }
+
+    .btn-done   { background-color: #2196F3; color: white; }
+    .btn-done:hover { background-color: #1976D2; }
+
+    .btn-delete { background-color: #f44336; color: white; }
+    .btn-delete:hover { background-color: #d32f2f; }
+
+    .empty {
+      text-align: center;
+      color: #aaa;
+      padding: 30px;
+      font-size: 15px;
+    }
+
+    #errorMsg {
+      color: red;
+      text-align: center;
+      font-size: 14px;
+      margin-bottom: 10px;
+    }
+  </style>
+</head>
+<body>
+
+  <div class="container">
+    <h1>📝 My Todo App</h1>
+
+    <!-- Error Message -->
+    <div id="errorMsg"></div>
+
+    <!-- Add Task Form -->
+    <input type="text" id="titleInput" placeholder="Enter task title..." />
+    <textarea id="descInput" placeholder="Description (optional)..."></textarea>
+    <select id="priorityInput">
+      <option value="low">Low Priority</option>
+      <option value="medium" selected>Medium Priority</option>
+      <option value="high">High Priority</option>
+    </select>
+    <button id="addBtn" onclick="addTodo()">+ Add Task</button>
+
+    <!-- Stats -->
+    <div class="stats">
+      <div class="stat-box">
+        <h2 id="statTotal">0</h2>
+        <p>Total</p>
+      </div>
+      <div class="stat-box">
+        <h2 id="statPending">0</h2>
+        <p>Pending</p>
+      </div>
+      <div class="stat-box">
+        <h2 id="statDone">0</h2>
+        <p>Done</p>
+      </div>
+    </div>
+
+    <!-- Filter Buttons -->
+    <div class="filters">
+      <button class="active" onclick="setFilter('all', this)">All</button>
+      <button onclick="setFilter('pending', this)">Pending</button>
+      <button onclick="setFilter('completed', this)">Completed</button>
+      <button onclick="setFilter('high', this)">High</button>
+      <button onclick="setFilter('medium', this)">Medium</button>
+      <button onclick="setFilter('low', this)">Low</button>
+    </div>
+
+    <!-- Todo List -->
+    <div id="todoList"></div>
+
+  </div>
+
+  <script>
+    // The address of your backend server
+    const API = 'http://localhost:8000';
+
+    // All todos from the database
+    let todos = [];
+
+    // Current filter
+    let filter = 'all';
+
+    // Load todos when page opens
+    fetchTodos();
+
+    // Get all todos from the backend
+    async function fetchTodos() {
+      try {
+        const response = await fetch(API + '/todos');
+        todos = await response.json();
+        render();
+      } catch (error) {
+        document.getElementById('errorMsg').textContent = 'Cannot connect to backend. Make sure the server is running.';
+      }
+    }
+
+    // Add a new todo
+    async function addTodo() {
+      const title = document.getElementById('titleInput').value.trim();
+
+      if (title === '') {
+        alert('Please enter a task title!');
+        return;
+      }
+
+      const newTodo = {
+        title: title,
+        description: document.getElementById('descInput').value.trim(),
+        priority: document.getElementById('priorityInput').value
+      };
+
+      const response = await fetch(API + '/todos', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(newTodo)
+      });
+
+      if (response.ok) {
+        document.getElementById('titleInput').value = '';
+        document.getElementById('descInput').value = '';
+        document.getElementById('priorityInput').value = 'medium';
+        fetchTodos();
+      }
+    }
+
+    // Mark a todo as done or not done
+    async function toggleTodo(id, currentStatus) {
+      await fetch(API + '/todos/' + id, {
+        method: 'PATCH',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ completed: !currentStatus })
+      });
+      fetchTodos();
+    }
+
+    // Delete a todo
+    async function deleteTodo(id) {
+      const confirmed = confirm('Are you sure you want to delete this task?');
+      if (!confirmed) return;
+
+      await fetch(API + '/todos/' + id, { method: 'DELETE' });
+      fetchTodos();
+    }
+
+    // Change the filter
+    function setFilter(newFilter, clickedButton) {
+      filter = newFilter;
+
+      const allButtons = document.querySelectorAll('.filters button');
+      allButtons.forEach(function(btn) {
+        btn.classList.remove('active');
+      });
+
+      clickedButton.classList.add('active');
+      render();
+    }
+
+    // Show the todos on screen
+    function render() {
+      const list = document.getElementById('todoList');
+
+      let visible = todos;
+      if (filter === 'pending')   visible = todos.filter(t => t.completed === false);
+      if (filter === 'completed') visible = todos.filter(t => t.completed === true);
+      if (filter === 'high')      visible = todos.filter(t => t.priority === 'high');
+      if (filter === 'medium')    visible = todos.filter(t => t.priority === 'medium');
+      if (filter === 'low')       visible = todos.filter(t => t.priority === 'low');
+
+      document.getElementById('statTotal').textContent   = todos.length;
+      document.getElementById('statPending').textContent = todos.filter(t => !t.completed).length;
+      document.getElementById('statDone').textContent    = todos.filter(t => t.completed).length;
+
+      if (visible.length === 0) {
+        list.innerHTML = '<div class="empty">No tasks found.</div>';
+        return;
+      }
+
+      let html = '';
+      for (let i = 0; i < visible.length; i++) {
+        const todo = visible[i];
+        const date = new Date(todo.created_at).toLocaleDateString();
+        const doneLabel = todo.completed ? 'Undo' : 'Mark Done';
+
+        html += '<div class="todo-item ' + (todo.completed ? 'done' : '') + '">';
+        html += '  <div class="todo-title">' + todo.title + '</div>';
+
+        if (todo.description) {
+          html += '  <div class="todo-desc">' + todo.description + '</div>';
+        }
+
+        html += '  <span class="todo-priority priority-' + todo.priority + '">' + todo.priority + '</span>';
+        html += '  <span class="todo-date">' + date + '</span>';
+        html += '  <div class="todo-actions">';
+        html += '    <button class="btn-done" onclick="toggleTodo(' + todo.id + ', ' + todo.completed + ')">' + doneLabel + '</button>';
+        html += '    <button class="btn-delete" onclick="deleteTodo(' + todo.id + ')">Delete</button>';
+        html += '  </div>';
+        html += '</div>';
+      }
+
+      list.innerHTML = html;
+    }
+  </script>
+
+</body>
+</html>
